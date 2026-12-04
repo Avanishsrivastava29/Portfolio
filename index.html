@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#19252b">
+<title>Avanish Srivastava - AI Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, late-night developer desk
+   IDEA: a dark room; the portfolio is what plays on the monitor
+   PICTURE: 3D room corner with desk, monitor, lamp and chair; camera flies in, then pulls back as you scroll
+   COLOUR and TYPE: slate #0d151b, gradient code bars (teal/blue, gold/red, violet), red dots; Montserrat
+   LAYOUT: home (name in code), work (lists over the monitor), about (intro beside the desk); vertical nav right */
+:root{color-scheme:dark;--bg:#0d151b;--ink:#eef2f3;--dim:#8d9aa0;--faint:#5a676d;--red:#f0565b}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:0}
+main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<style>
+#loader{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;transition:opacity .7s}
+#loader i{display:block;height:8px;width:130px;background:linear-gradient(90deg,#4f7fd6,#2de0b5);animation:shrink 1.3s ease-in forwards}
+#loader.done{opacity:0;pointer-events:none}
+@keyframes shrink{to{width:10px}}
+</style>
+<div id="loader"><i></i></div>
+
+<style>
+nav{position:fixed;right:clamp(8px,2vw,26px);top:0;bottom:0;z-index:10;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:22px 0}
+nav .grp{display:flex;flex-direction:column;align-items:center;gap:24px}
+nav a{writing-mode:vertical-rl;transform:rotate(180deg);font-size:14.5px;color:var(--faint);letter-spacing:.03em;transition:color .3s;padding:4px}
+nav a:hover,nav a.on{color:var(--ink)}
+nav .dot{width:10px;height:10px;border-radius:50%;background:var(--faint);writing-mode:initial;transform:none;padding:0;transition:background .3s}
+nav .dot.on{background:var(--ink)}
+nav .soc a{font-size:13px}
+nav a:focus-visible{outline:1px solid var(--dim)}
+</style>
+<nav aria-label="Main">
+  <div class="grp">
+    <a class="dot" href="#home" data-s="home" aria-label="Home"></a>
+    <a href="#work" data-s="work">Work</a>
+    <a href="#about" data-s="about">About</a>
+  </div>
+  <div class="grp soc">
+    <a href="https://www.linkedin.com/in/avanish-ranjan-srivastava-869139203/" target="_blank" rel="noopener">Linkedin</a>
+    <a href="https://github.com/Avanishsrivastava29" target="_blank" rel="noopener">Github</a>
+    <a href="mailto:avanishsrivastava78@gmail.com" title="avanishsrivastava78@gmail.com">Email</a>
+  </div>
+</nav>
+
+<main>
+<style>
+.wrap{padding:0 max(70px,7vw) 0 max(5vw,18px)}
+.rail{position:relative;padding-left:30px}
+.rail::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--faint);opacity:.45}
+.rail::after{content:"";position:absolute;left:-4px;bottom:-3px;border:4px solid transparent;border-top-color:var(--faint);opacity:.8}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:12px;align-items:center;height:8px}
+.row b{height:8px;display:block;flex:none;transform-origin:left;transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.row b.sq{width:8px}.row b.c{width:9px;height:9px;border-radius:50%}
+.ready .row b{transform:scaleX(1)}
+#home{min-height:100vh;min-height:100svh;display:flex;align-items:center}
+#home .rail{padding-block:34px;width:min(620px,100%)}
+.name{margin:44px 0 40px clamp(14px,5vw,56px)}
+h1{font-size:clamp(36px,6vw,56px);font-weight:600;line-height:1.05;opacity:0;transform:translateY(8px);transition:1s .5s}
+.name p{font-size:clamp(14px,1.6vw,17px);font-weight:500;margin-top:8px;opacity:0;transition:1s .8s}
+.ready h1,.ready .name p{opacity:1;transform:none}
+</style>
+<section id="home" class="wrap">
+  <div class="rail">
+    <div class="rows" id="r1"></div>
+    <div class="name">
+      <h1>Avanish Srivastava</h1>
+      <p>AI Engineer</p>
+    </div>
+    <div class="rows" id="r2"></div>
+  </div>
+</section>
+
+<style>
+#work{padding-top:48vh;padding-bottom:30vh}
+#work .rail{padding-block:10px 40px}
+.blk{margin-bottom:22vh}
+.blk:last-child{margin-bottom:0}
+h2{display:flex;align-items:center;gap:12px;font-size:clamp(22px,2.6vw,28px);font-weight:600;letter-spacing:.14em;margin-bottom:26px}
+h2::before{content:"";width:40px;height:8px;background:var(--g)}
+.list{list-style:none;padding:0}
+.list li{padding:1px 0}
+.it{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 10px;font-size:clamp(15px,1.45vw,17px);font-weight:600;padding:2px 0;cursor:pointer;position:relative}
+.it::before{content:"";height:13px;width:0;background:linear-gradient(90deg,#c98bf5,#5f86e8);transition:width .35s cubic-bezier(.2,.8,.2,1);margin-right:-10px}
+.it:hover::before,.it:focus-visible::before,.it.act::before{width:130px;margin-right:0}
+.it i{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none}
+.it small{font-size:13.5px;font-weight:400;color:var(--dim);transition:color .3s}
+.it:hover small,.it.act small{color:var(--ink)}
+.it:focus-visible{outline:none}
+.desc{max-width:460px;font-size:13.5px;color:var(--dim);line-height:1.5;margin:0 0 8px;max-height:0;overflow:hidden;transition:max-height .4s}
+.list li:hover .desc,.list li:focus-within .desc{max-height:120px}
+.note{font-size:13px;color:var(--faint);margin-top:16px}
+</style>
+<section id="work" class="wrap">
+  <div class="rail">
+    <div class="blk">
+      <h2 style="--g:linear-gradient(90deg,#ffcd5a,#f0565b)">WORK</h2>
+      <ul class="list">
+        <li><a class="it" href="#" data-fx="chart">Fin9<i></i><small>AI Meeting Assistant</small></a><p class="desc">Android and iOS app that records, transcribes and processes meetings, with AI chat, voice-assistant control and offline recording.</p></li>
+        <li><a class="it" href="https://github.com/Avanishsrivastava29/Netflix-GPT" target="_blank" rel="noopener" data-fx="cells">Netflix GPT<i></i><small>GPT Movie Search</small></a><p class="desc">Netflix-style movie app with GPT-powered search and recommendations.</p></li>
+        <li><a class="it" href="https://github.com/Avanishsrivastava29/speech-to-text" target="_blank" rel="noopener" data-fx="pulse">Speech to Text<i></i><small>Voice Transcription</small></a><p class="desc">Converts spoken audio into text in the browser.</p></li>
+        <li><a class="it" href="https://github.com/Avanishsrivastava29/Food-App-nextjs" target="_blank" rel="noopener" data-fx="waves">Food App<i></i><small>Next.js</small></a><p class="desc">Food ordering app built with Next.js.</p></li>
+        <li><a class="it" href="https://github.com/Avanishsrivastava29/e-commerce-nextjs" target="_blank" rel="noopener" data-fx="code">E-commerce Store<i></i><small>Next.js</small></a><p class="desc">Online store with product listing and cart, built with Next.js.</p></li>
+        <li><a class="it" href="https://github.com/Avanishsrivastava29/Youtube-clone" target="_blank" rel="noopener" data-fx="chart">YouTube Clone<i></i><small>React.js</small></a><p class="desc">YouTube-style video app built with React.js (Nov – Dec 2023).</p></li>
+        <li><a class="it" href="https://github.com/Avanishsrivastava29/health-dashboard" target="_blank" rel="noopener" data-fx="cells">Health Dashboard<i></i><small>Dashboard UI</small></a><p class="desc">Health metrics dashboard interface.</p></li>
+        <li><a class="it" href="https://github.com/Avanishsrivastava29/Tv-Maze" target="_blank" rel="noopener" data-fx="waves">TV Maze<i></i><small>Show Search</small></a><p class="desc">Search and browse TV shows.</p></li>
+        <li><a class="it" href="https://github.com/Avanishsrivastava29/Memory-card-game" target="_blank" rel="noopener" data-fx="code">Memory Card Game<i></i><small>JavaScript Game</small></a><p class="desc">Card-matching memory game (Apr – May 2022).</p></li>
+      </ul>
+    </div>
+    <div class="blk">
+      <h2 style="--g:linear-gradient(90deg,#c98bf5,#5f86e8)">EXPERIENCE</h2>
+      <ul class="list">
+        <li><a class="it" href="#" data-fx="chart">C3aLabs<i></i><small>Software Engineer</small></a><p class="desc">Full-time · Jun 2026 – Present · Remote</p></li>
+        <li><a class="it" href="#" data-fx="cells">Technaitra<i></i><small>Frontend Developer</small></a><p class="desc">Nov 2025 – Jun 2026</p></li>
+        <li><a class="it" href="#" data-fx="waves">Brighthead IT<i></i><small>Frontend Developer</small></a><p class="desc">Full-time · Feb 2025 – Nov 2025 · Mohali, on-site</p></li>
+        <li><a class="it" href="#" data-fx="code">QuadB Technologies<i></i><small>Frontend Developer</small></a><p class="desc">Full-time · Feb 2024 – Feb 2025 · Remote · React.js, Tailwind CSS</p></li>
+      </ul>
+    </div>
+    <div class="blk">
+      <h2 style="--g:linear-gradient(90deg,#4f7fd6,#2de0b5)">ELSEWHERE</h2>
+      <ul class="list">
+        <li><a class="it" href="https://github.com/Avanishsrivastava29" target="_blank" rel="noopener" data-fx="code">GitHub<i></i><small>Avanishsrivastava29</small></a></li>
+        <li><a class="it" href="https://www.linkedin.com/in/avanish-ranjan-srivastava-869139203/" target="_blank" rel="noopener" data-fx="waves">LinkedIn<i></i><small>2,000+ followers</small></a></li>
+        <li><a class="it" href="mailto:avanishsrivastava78@gmail.com" data-fx="pulse">Email<i></i><small>avanishsrivastava78@gmail.com</small></a></li>
+        <li><a class="it" href="#" data-fx="cells">REC Sonbhadra<i></i><small>Education</small></a><p class="desc">Rajkiya Engineering College Sonbhadra</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+#about{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding-block:12vh}
+#about .rail{max-width:680px;padding-block:6px}
+#about h2{letter-spacing:0;font-size:clamp(28px,3.4vw,34px);margin-bottom:22px}
+#about h2::before{display:none}
+#about .rows{margin-bottom:30px}
+#about p{font-size:clamp(14.5px,1.35vw,16px);line-height:1.6;max-width:66ch}
+#about .more{color:var(--dim);font-size:14px;margin:22px 0 30px}
+@media(max-width:700px){#about .rail,#work .rail{background:linear-gradient(90deg,rgba(13,21,27,.85),rgba(13,21,27,.55))}}
+</style>
+<section id="about" class="wrap">
+  <div class="rail">
+    <h2>Hi, I'm Avanish.</h2>
+    <div class="rows" id="r3"></div>
+    <p>I'm an AI engineer / software engineer from Jaunpur, Uttar Pradesh, India.<br>
+    I use React.js, Next.js, Vue.js and Tailwind CSS to build fast, responsive applications, and I build AI products on top of them.<br>
+    I currently work as a Software Engineer at C3aLabs, and I'm building Fin9, an AI meeting assistant that records, transcribes and processes meetings.<br>
+    Previously frontend developer at Technaitra, Brighthead IT and QuadB Technologies.</p>
+    <p class="more">Education: Rajkiya Engineering College Sonbhadra.</p>
+    <div class="rows" id="r4"></div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// ---------- code bars ----------
+const G=[['#4f7fd6','#2de0b5'],['#ffcd5a','#f0565b'],['#d68bf5','#5f86e8'],['#e8b45a','#d94f6a'],['#3d6fb6','#2aa98a']];
+const grey='#6b6f72';
+function bars(el,n,maxW){
+  let h='';
+  for(let i=0;i<n;i++){
+    let row=`<span style="width:${Math.random()<.35?Math.ceil(Math.random()*3)*16:0}px"></span>`,x=0;
+    const k=1+Math.floor(Math.random()*4);
+    for(let j=0;j<k&&x<maxW;j++){
+      const t=Math.random(),d=`transition-delay:${i*70+j*90}ms`;
+      if(t<.14){row+=`<b class="sq" style="background:${grey};${d}"></b>`;continue}
+      if(t<.24){row+=`<b class="c" style="background:${grey};${d}"></b>`;continue}
+      const w=Math.round(28+Math.random()*120);x+=w;
+      const g=t<.42?grey:`linear-gradient(90deg,${G[(i+j)%G.length].join(',')})`;
+      row+=`<b style="width:${w}px;background:${g};${d}"></b>`;
+    }
+    h+=`<div class="row">${row}</div>`;
+    if(i&&Math.random()<.22)h+='<div class="row"></div>';
+  }
+  el.innerHTML=h;
+}
+const nar=innerWidth<600;
+bars(r1,nar?4:6,nar?200:400);bars(r2,nar?4:5,nar?200:400);bars(r3,2,260);bars(r4,3,260);
+setTimeout(()=>{loader.classList.add('done');document.body.classList.add('ready')},1400);
+
+// ---------- nav state ----------
+const navs=[...document.querySelectorAll('nav a[data-s]')];
+const secs=['home','work','about'].map(id=>document.getElementById(id));
+function setNav(){
+  const mid=scrollY+innerHeight*.5;let cur='home';
+  for(const s of secs)if(s.offsetTop<=mid)cur=s.id;
+  navs.forEach(a=>a.classList.toggle('on',a.dataset.s===cur));
+}
+addEventListener('scroll',setNav,{passive:true});setNav();
+
+// ---------- monitor screen (2D canvas -> texture) ----------
+const sc=document.createElement('canvas');sc.width=640;sc.height=368;
+const x2=sc.getContext('2d');
+let fx='idle',fxT=0;
+const pts=Array.from({length:34},()=>({x:Math.random()*640,y:Math.random()*368,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6}));
+const lo=document.createElement('canvas');lo.width=160;lo.height=92;const lx=lo.getContext('2d');const img=lx.createImageData(160,92);
+const FX={
+  idle(t){x2.fillStyle='#0c1418';x2.fillRect(0,0,640,368);x2.fillStyle='rgba(120,160,175,.05)';for(let y=0;y<368;y+=4)x2.fillRect(0,y,640,1)},
+  chart(t){
+    x2.fillStyle='#0b1216';x2.fillRect(0,0,640,368);
+    x2.strokeStyle='rgba(255,255,255,.08)';x2.lineWidth=1;
+    for(let y=30;y<368;y+=34){x2.beginPath();x2.moveTo(0,y);x2.lineTo(640,y);x2.stroke()}
+    for(let i=0;i<16;i++){
+      const h=60+150*(.5+.5*Math.sin(i*1.7+t*.8))*(.6+.4*Math.sin(i*.5));
+      const g=x2.createLinearGradient(0,368-h,0,368);g.addColorStop(0,'#f2cf86');g.addColorStop(.15,'#cfc9bd');g.addColorStop(1,'rgba(160,160,160,.15)');
+      x2.fillStyle=g;x2.fillRect(14+i*39,368-h-20,24,h);
+    }
+    x2.strokeStyle='#f2c75c';x2.lineWidth=3;x2.beginPath();
+    for(let x=0;x<=640;x+=6){const y=170+70*Math.sin(x/90+t)+30*Math.sin(x/37-t*1.3);x?x2.lineTo(x,y):x2.moveTo(x,y)}x2.stroke();
+    const px=(t*80)%640,py=170+70*Math.sin(px/90+t)+30*Math.sin(px/37-t*1.3);
+    x2.fillStyle='#fff';x2.beginPath();x2.arc(px,py,8,0,7);x2.fill();
+  },
+  cells(t){
+    x2.fillStyle='#16242b';x2.fillRect(0,0,640,368);
+    for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>640)p.vx*=-1;if(p.y<0||p.y>368)p.vy*=-1}
+    x2.strokeStyle='rgba(225,232,236,.75)';x2.lineWidth=2;
+    for(let i=0;i<pts.length;i++){
+      const d=pts.map((q,j)=>[Math.hypot(q.x-pts[i].x,q.y-pts[i].y),j]).sort((a,b)=>a[0]-b[0]).slice(1,4);
+      for(const[,j]of d){const a=pts[i],b=pts[j],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=-(b.y-a.y)*.5,dy=(b.x-a.x)*.5;
+        x2.beginPath();x2.moveTo(mx-dx,my-dy);x2.lineTo(mx+dx,my+dy);x2.stroke()}
+    }
+    x2.fillStyle='#6c7cf0';for(const p of pts){x2.beginPath();x2.arc(p.x,p.y,6,0,7);x2.fill()}
+  },
+  waves(t){
+    const d=img.data,s1=[40+30*Math.sin(t*.7),46],s2=[120,46+25*Math.cos(t*.5)];
+    for(let y=0;y<92;y++)for(let x=0;x<160;x++){
+      const v=Math.sin(Math.hypot(x-s1[0],y-s1[1])*.45-t*2)+Math.sin(Math.hypot(x-s2[0],y-s2[1])*.45-t*2);
+      const k=(y*160+x)*4,c=v>1.1?[240,86,91]:v>.3?[150,150,150]:v>-.5?[30,36,40]:[200,200,200];
+      d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255;
+    }
+    lx.putImageData(img,0,0);x2.imageSmoothingEnabled=true;x2.drawImage(lo,0,0,640,368);
+  },
+  code(t){
+    x2.fillStyle='#0b1216';x2.fillRect(0,0,640,368);
+    const off=(t*40)%24;
+    for(let r=0;r<17;r++){
+      let x=30+((r*37)%4)*20;const y=r*24-off+20;
+      for(let j=0;j<4;j++){const w=20+((r*53+j*71)%110);const g=G[(r+j)%G.length];
+        const gr=x2.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,(r+j)%3?g[0]:grey);gr.addColorStop(1,(r+j)%3?g[1]:grey);
+        x2.fillStyle=gr;x2.fillRect(x,y,w,10);x+=w+16;if(x>600)break}
+    }
+  },
+  pulse(t){
+    x2.fillStyle='#0b1216';x2.fillRect(0,0,640,368);
+    for(let i=0;i<7;i++){const r=((t*60+i*55)%385);x2.strokeStyle=`rgba(45,224,181,${1-r/385})`;x2.lineWidth=3;x2.beginPath();x2.arc(320,184,r,0,7);x2.stroke()}
+    x2.fillStyle='#2de0b5';for(let i=0;i<48;i++){const h=10+60*Math.abs(Math.sin(i*.6+t*4)*Math.cos(i*.21+t));x2.fillRect(80+i*10,184-h/2,5,h)}
+  }
+};
+document.querySelectorAll('.it').forEach(a=>{
+  const on=()=>{fx=a.dataset.fx||'idle';document.querySelectorAll('.it.act').forEach(e=>e.classList.remove('act'));a.classList.add('act')};
+  const off=()=>{fx='idle';a.classList.remove('act')};
+  a.addEventListener('mouseenter',on);a.addEventListener('focus',on);
+  a.addEventListener('mouseleave',off);a.addEventListener('blur',off);
+  if(a.getAttribute('href')==='#')a.addEventListener('click',e=>{e.preventDefault();on()});
+});
+
+// ---------- 3D room ----------
+const cv=document.getElementById('scene');
+if(window.THREE){
+  const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+  const S=new THREE.Scene();S.background=new THREE.Color(0x0d151b);S.fog=new THREE.Fog(0x0d151b,7,18);
+  const cam=new THREE.PerspectiveCamera(40,1,.05,60);
+  const M=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.05});
+  const box=(w,h,d,c,x,y,z,p=S)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
+  // room corner
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,30),M(0x1a2a31));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+  const bw=new THREE.Mesh(new THREE.PlaneGeometry(30,14),M(0x223740));bw.position.set(0,7,-1.25);bw.receiveShadow=true;S.add(bw);
+  const sw=new THREE.Mesh(new THREE.PlaneGeometry(30,14),M(0x1d3038));sw.rotation.y=-Math.PI/2;sw.position.set(2.7,7,0);sw.receiveShadow=true;S.add(sw);
+  // desk
+  box(3.8,.07,1.55,0x2a414a,.4,.82,-.45);
+  box(3.7,.12,.05,0x22363e,.4,.73,.31);
+  box(1.0,.66,1.45,0x22363e,-1.0,.42,-.45);
+  for(let i=0;i<3;i++)box(.92,.17,.02,0x2b434c,-1.0,.62-i*.21,.28);
+  for(const[x,z]of[[2.22,-1.15],[2.22,.25]])box(.06,.79,.06,0x1b2b31,x,.4,z);
+  // monitor
+  box(1.86,1.1,.06,0x0a1013,.2,1.66,-.7);
+  const tex=new THREE.CanvasTexture(sc);tex.minFilter=THREE.LinearFilter;
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.76,1.0),new THREE.MeshBasicMaterial({map:tex}));scr.position.set(.2,1.66,-.665);S.add(scr);
+  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1.77,1.01)),new THREE.LineBasicMaterial({color:0x5f7f90}));edge.position.set(.2,1.66,-.66);S.add(edge);
+  box(.09,.5,.07,0x0a1013,.2,1.07,-.76);box(.62,.03,.34,0x0a1013,.2,.87,-.7);
+  // keyboard, mouse, pad
+  box(1.0,.035,.3,0x34474f,.2,.87,0);
+  for(let r=0;r<5;r++)for(let c=0;c<16;c++)box(.05,.015,.045,0x1a262b,-.18+c*.051,.895,-.11+r*.055);
+  const mo=new THREE.Mesh(new THREE.SphereGeometry(.065,18,12),M(0x34474f,.6));mo.scale.set(1,.45,1.6);mo.position.set(1.05,.87,.05);mo.castShadow=true;S.add(mo);
+  box(.55,.015,.4,0x101a1f,-.85,.86,-.05);
+  // lamp
+  const L=new THREE.Group();L.position.set(1.75,.86,-.75);S.add(L);
+  const lm=M(0x0d171b,.5);
+  const add=(g,x,y,z,rz=0)=>{const m=new THREE.Mesh(g,lm);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;L.add(m);return m};
+  add(new THREE.CylinderGeometry(.15,.17,.05,28),0,.02,0);
+  add(new THREE.CylinderGeometry(.02,.02,.95,10),.04,.5,0,-.08);
+  add(new THREE.SphereGeometry(.04,10,8),.08,.97,0);
+  add(new THREE.CylinderGeometry(.02,.02,.7,10),-.2,1.15,0,-1.0);
+  const sh=new THREE.Mesh(new THREE.ConeGeometry(.2,.32,28,1,true),new THREE.MeshStandardMaterial({color:0x0d171b,side:THREE.DoubleSide,roughness:.5}));sh.position.set(-.5,1.2,0);sh.rotation.z=.75;L.add(sh);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.06,14,10),new THREE.MeshBasicMaterial({color:0xfff4dc}));bulb.position.set(-.56,1.13,0);L.add(bulb);
+  const sp=new THREE.SpotLight(0xffeccc,2.6,7,.8,.55,1.3);sp.position.set(1.18,1.95,-.75);sp.target.position.set(.75,.8,-.2);sp.castShadow=true;sp.shadow.mapSize.set(1024,1024);sp.shadow.bias=-.0005;S.add(sp,sp.target);
+  // chair
+  const C=new THREE.Group();C.position.set(1.25,0,1.05);C.rotation.y=-.45;S.add(C);
+  box(.82,.09,.78,0x22363e,0,.6,0,C);box(.82,.85,.09,0x22363e,0,1.08,.4,C);
+  for(const[x,z]of[[-.36,-.33],[.36,-.33],[-.36,.33],[.36,.33]])box(.045,.58,.045,0x0d171b,x,.29,z,C);
+  // lights
+  S.add(new THREE.HemisphereLight(0x6f98a8,0x0a1114,.55));
+  const fill=new THREE.PointLight(0x5d9cb5,.45,12);fill.position.set(-3,3.2,3.5);S.add(fill);
+  const glow=new THREE.PointLight(0x8fb4c4,.35,3);glow.position.set(.2,1.66,-.3);S.add(glow);
+
+  // camera keyframes tied to scroll positions
+  const K=[
+    {p:[.2,1.9,10],t:[.2,1.4,0],f:0},   // home (scene hidden)
+    {p:[.2,1.66,1.35],t:[.2,1.66,-.7],f:1}, // work start: monitor fills view
+    {p:[-.3,2.05,3.6],t:[.55,1.15,-.6],f:1}, // work end: desk, lamp
+    {p:[-1.6,2.3,4.4],t:[.6,1.0,-.4],f:1}  // about
+  ];
+  const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  function stops(){const w=document.getElementById('work'),a=document.getElementById('about'),vh=innerHeight;
+    return[0,w.offsetTop+vh*.25,w.offsetTop+w.offsetHeight-vh,a.offsetTop]}
+  let ST=stops(),tgt=0,cur=0;
+  function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?62:40;cam.updateProjectionMatrix();ST=stops()}
+  addEventListener('resize',size);size();addEventListener('load',()=>ST=stops());
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const t0=performance.now();
+  function frame(now){
+    const y=scrollY;let k=ST.length-2;
+    for(let i=0;i<ST.length-1;i++)if(y<ST[i+1]){k=i;break}
+    tgt=k+Math.max(0,Math.min(1,(y-ST[k])/Math.max(1,ST[k+1]-ST[k])));
+    cur+=reduce?tgt-cur:(tgt-cur)*.07;
+    const i=Math.min(K.length-2,Math.floor(cur)),t=ease(Math.max(0,Math.min(1,cur-i)));
+    const a=K[i],b=K[i+1];
+    cam.position.set(...lerp(a.p,b.p,t));cam.lookAt(...lerp(a.t,b.t,t));
+    cv.style.opacity=Math.min(1,Math.max(0,cur*1.4-.1));
+    const tt=(now-t0)/1000;(FX[fx]||FX.idle)(tt);tex.needsUpdate=true;
+    R.render(S,cam);requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
