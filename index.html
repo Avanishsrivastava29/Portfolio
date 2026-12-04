@@ -134,7 +134,6 @@ h2::before{content:"";width:40px;height:8px;background:var(--g)}
         <li><a class="it" href="#" data-fx="mobile">Mobile Apps<i></i><small>Android · iOS</small></a><p class="desc">Native apps for recording, transcription, offline capture with upload recovery, and voice-assistant control.</p></li>
         <li><a class="it" href="#" data-fx="integrations">Integrations<i></i><small>MCP · 1,000+ Tools</small></a><p class="desc">Gmail, Outlook, Calendar, Slack, Salesforce, HubSpot, Drive, Notion and custom MCP servers; models from Claude, Gemini and OpenRouter.</p></li>
       </ul>
-      <p class="note">What I build at work. Hover a line to see it on the screen.</p>
     </div>
     <div class="blk">
       <h2 style="--g:linear-gradient(90deg,#ffcd5a,#f0565b)">WORK</h2>
@@ -242,7 +241,7 @@ let fx='idle',cur={name:'',sub:'',desc:''},fxStart=0;
 const FONT='Montserrat,system-ui,sans-serif';
 const C={bg:'#0b1216',panel:'#121e24',line:'#1f2f37',ink:'#eef2f3',dim:'#8d9aa0',teal:'#2de0b5',blue:'#4f7fd6',gold:'#ffcd5a',red:'#f0565b',violet:'#c98bf5'};
 const rr=(x,y,w,h,r,f)=>{x2.beginPath();x2.roundRect?x2.roundRect(x,y,w,h,r):x2.rect(x,y,w,h);x2.fillStyle=f;x2.fill()};
-const tx=(s,x,y,sz=14,c=C.ink,wt=500,al='left')=>{x2.font=`${wt} ${sz}px ${FONT}`;x2.fillStyle=c;x2.textAlign=al;x2.textBaseline='middle';x2.fillText(s,x,y)};
+const tx=(s,x,y,sz=14,c=C.ink,wt=500,al='left')=>{x2.font=`${wt} ${sz}px ${FONT}`;const w=Math.min(x2.measureText(s).width*.9,sz*14),h=Math.max(3,sz*.42),x0=al==='center'?x-w/2:al==='right'?x-w:x;x2.globalAlpha=.5;rr(x0,y-h/2,w,h,h/2,c);x2.globalAlpha=1};
 const gr=(x,y,w,a,b)=>{const g=x2.createLinearGradient(x,0,x+w,0);g.addColorStop(0,a);g.addColorStop(1,b);return g};
 const ln=(n,x,y,w,h=8,c=C.line)=>{for(let i=0;i<n;i++)rr(x,y+i*(h+8),w*(i%3==2?.6:i%2?.85:1),h,3,c)};
 const bg=(c=C.bg)=>{x2.fillStyle=c;x2.fillRect(0,0,W,H)};
@@ -252,7 +251,7 @@ const wrap=(s,x,y,maxW,sz,c,lh)=>{x2.font=`400 ${sz}px ${FONT}`;let line='',yy=y
 const sweep=(t,n)=>Math.floor(t)%n;
 
 const FX={
-idle(t){bg('#0c1418');x2.fillStyle='rgba(120,160,175,.05)';for(let y=0;y<H;y+=4)x2.fillRect(0,y,W,1);tx('hover a line',W/2,H/2,13,'rgba(141,154,160,.35)',500,'center')},
+idle(t){bg('#0c1418');x2.fillStyle='rgba(120,160,175,.05)';for(let y=0;y<H;y+=4)x2.fillRect(0,y,W,1);},
 
 // Fin9 product shell: sidebar + agent run
 fin9(t){bg();rr(0,0,150,H,0,C.panel);tx('Fin9',22,30,20,C.ink,700);
@@ -295,9 +294,8 @@ integrations(t){bg();const cx=W/2,cy=H/2;const T=['Gmail','Outlook','Calendar','
   T.forEach((s,i)=>{const a=i/T.length*Math.PI*2+t*.15,x=cx+Math.cos(a)*250,y=cy+Math.sin(a)*135;const on=sweep(t*2,T.length)===i;x2.strokeStyle=on?C.teal:'rgba(141,154,160,.2)';x2.lineWidth=on?2.5:1;x2.beginPath();x2.moveTo(cx,cy);x2.lineTo(x,y);x2.stroke();rr(x-46,y-15,92,30,8,on?'rgba(45,224,181,.2)':C.panel);tx(s,x,y,11.5,on?C.teal:C.ink,600,'center')});
   rr(cx-56,cy-26,112,52,12,gr(cx-56,0,112,C.blue,C.teal));tx('Fin9',cx,cy-5,18,'#0b1216',700,'center');tx('1,000+ tools',cx,cy+14,10.5,'#0b1216',600,'center')},
 
-company(t){bg();const g=[[C.violet,C.blue],[C.gold,C.red],[C.blue,C.teal]][Math.abs(cur.name.length)%3];
-  for(let r=0;r<6;r++){let x=40;for(let j=0;j<4;j++){const w=30+((r*41+j*67+Math.floor(t*2)*13)%110);rr(x,30+r*16,w,7,2,(r+j)%3?gr(x,0,w,...g):'#3a4449');x+=w+12;if(x>560)break}}
-  tx(cur.name,40,170,40,C.ink,700);tx(cur.sub,40,212,18,C.teal,600);wrap(cur.desc,40,252,560,13.5,C.dim,20);rr(40,145,60,6,3,gr(40,0,60,...g))},
+company(t){bg();const g=[[C.violet,C.blue],[C.gold,C.red],[C.blue,C.teal]][cur.name.length%3];const off=(t*18)%26;
+  for(let r=0;r<17;r++){let x=40+((r*37)%4)*22;const y=20+r*26-off;for(let j=0;j<5;j++){const w=26+((r*41+j*67)%120);rr(x,y,w,9,3,(r+j)%3?gr(x,0,w,...g):'#3a4449');x+=w+14;if(x>600)break}}},
 
 movies(t){bg('#0c0c0d');rr(0,0,W,44,0,'#141414');tx('Netflix GPT',20,22,16,C.red,800);rr(170,10,330,24,12,'#1f1f1f');const q='funny movies like 3 Idiots';tx(q.slice(0,Math.floor((t*8)%(q.length+10))),186,22,11.5,C.ink,500);rr(506,10,90,24,12,'#e50914');tx('GPT Search',551,22,11,'#fff',700,'center');
   for(let r=0;r<2;r++){tx(r?'Recommended for you':'GPT results',20,70+r*150,12.5,C.ink,600);for(let i=0;i<7;i++){const x=20+i*88-((t*20*(r?1:-1))%88+88)%88+(r?0:44);rr(x,84+r*150,80,116,6,['#3b1d2a','#1d2a3b','#2a3b1d','#3b2f1d','#2d1d3b','#1d3b38','#3b1d1d'][(i+r*3)%7]);rr(x+8,180+r*150,50,6,3,'rgba(255,255,255,.35)')}}},
@@ -347,7 +345,7 @@ document.querySelectorAll('.it').forEach(a=>{
   if(a.getAttribute('href')==='#')a.addEventListener('click',e=>{e.preventDefault();on()});
 });
 
-const drawScreen=now=>{(FX[fx]||FX.idle)((now-fxStart)/1000)};
+const drawScreen=now=>{(FX[fx]||FX.idle)((now-fxStart)/1000);x2.fillStyle='rgba(21,31,37,.42)';x2.fillRect(0,0,W,H)};
 // ---------- 3D room ----------
 // One monochrome room, each object a shade of the same colour; lamp spotlight, coloured rim lights,
 // camera flies out of the monitor on scroll, and the whole room turns with the mouse.
