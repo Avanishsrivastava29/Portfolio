@@ -176,7 +176,7 @@ a.u{border-bottom:1px solid #2de0b5}a.u:hover{color:#2de0b5}
 .cta{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 14px;min-height:44px;padding:10px 18px;margin-bottom:30px;font-weight:600;background:linear-gradient(90deg,#4f7fd6,#2de0b5);color:#0d151b}
 .cta span{font-weight:500;font-size:13.5px;opacity:.85}
 .cta:hover{filter:brightness(1.1)}.cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-@media(max-width:700px){#about .rail,#work .rail{background:linear-gradient(90deg,rgba(13,21,27,.85),rgba(13,21,27,.55))}}
+@media(max-width:700px){#about .rail,#work .rail{background:linear-gradient(90deg,rgba(13,21,27,.7),rgba(13,21,27,.2))}}
 </style>
 <section id="about" class="wrap">
   <div class="rail">
@@ -196,8 +196,8 @@ a.u{border-bottom:1px solid #2de0b5}a.u:hover{color:#2de0b5}
 </section>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
 {
 // ---------- code bars ----------
 const G=[['#4f7fd6','#2de0b5'],['#ffcd5a','#f0565b'],['#d68bf5','#5f86e8'],['#e8b45a','#d94f6a'],['#3d6fb6','#2aa98a']];
@@ -235,9 +235,9 @@ function setNav(){
 addEventListener('scroll',setNav,{passive:true});setNav();
 
 // ---------- monitor screen (2D canvas -> texture) ----------
-const W=640,H=368;
-const sc=document.createElement('canvas');sc.width=W;sc.height=H;
-const x2=sc.getContext('2d');
+const W=640,H=400,SS=2.5;
+const sc=document.createElement('canvas');sc.width=W*SS;sc.height=H*SS;
+const x2=sc.getContext('2d');x2.setTransform(SS,0,0,SS,0,0);
 let fx='idle',cur={name:'',sub:'',desc:''},fxStart=0;
 const FONT='Montserrat,system-ui,sans-serif';
 const C={bg:'#0b1216',panel:'#121e24',line:'#1f2f37',ink:'#eef2f3',dim:'#8d9aa0',teal:'#2de0b5',blue:'#4f7fd6',gold:'#ffcd5a',red:'#f0565b',violet:'#c98bf5'};
@@ -347,86 +347,127 @@ document.querySelectorAll('.it').forEach(a=>{
   if(a.getAttribute('href')==='#')a.addEventListener('click',e=>{e.preventDefault();on()});
 });
 
+const drawScreen=now=>{(FX[fx]||FX.idle)((now-fxStart)/1000)};
 // ---------- 3D room ----------
+// One monochrome room, each object a shade of the same colour; lamp spotlight, coloured rim lights,
+// camera flies out of the monitor on scroll, and the whole room turns with the mouse.
 const cv=document.getElementById('scene');
-if(window.THREE){
-  const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-  R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-  const S=new THREE.Scene();S.background=new THREE.Color(0x0d151b);S.fog=new THREE.Fog(0x0d151b,7,18);
-  const cam=new THREE.PerspectiveCamera(40,1,.05,60);
-  const M=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.05});
-  const box=(w,h,d,c,x,y,z,p=S)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
-  // room corner
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,30),M(0x1a2a31));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
-  const bw=new THREE.Mesh(new THREE.PlaneGeometry(30,14),M(0x223740));bw.position.set(0,7,-1.25);bw.receiveShadow=true;S.add(bw);
-  const sw=new THREE.Mesh(new THREE.PlaneGeometry(30,14),M(0x1d3038));sw.rotation.y=-Math.PI/2;sw.position.set(2.7,7,0);sw.receiveShadow=true;S.add(sw);
-  // desk
-  box(3.8,.07,1.55,0x2a414a,.4,.82,-.45);
-  box(3.7,.12,.05,0x22363e,.4,.73,.31);
-  box(1.0,.66,1.45,0x22363e,-1.0,.42,-.45);
-  for(let i=0;i<3;i++)box(.92,.17,.02,0x2b434c,-1.0,.62-i*.21,.28);
-  for(const[x,z]of[[2.22,-1.15],[2.22,.25]])box(.06,.79,.06,0x1b2b31,x,.4,z);
-  // monitor
-  box(1.86,1.1,.06,0x0a1013,.2,1.66,-.7);
-  const tex=new THREE.CanvasTexture(sc);tex.minFilter=THREE.LinearFilter;
-  const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.76,1.0),new THREE.MeshBasicMaterial({map:tex}));scr.position.set(.2,1.66,-.665);S.add(scr);
-  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1.77,1.01)),new THREE.LineBasicMaterial({color:0x5f7f90}));edge.position.set(.2,1.66,-.66);S.add(edge);
-  box(.09,.5,.07,0x0a1013,.2,1.07,-.76);box(.62,.03,.34,0x0a1013,.2,.87,-.7);
-  // keyboard, mouse, pad
-  box(1.0,.035,.3,0x34474f,.2,.87,0);
-  for(let r=0;r<5;r++)for(let c=0;c<16;c++)box(.05,.015,.045,0x1a262b,-.18+c*.051,.895,-.11+r*.055);
-  const mo=new THREE.Mesh(new THREE.SphereGeometry(.065,18,12),M(0x34474f,.6));mo.scale.set(1,.45,1.6);mo.position.set(1.05,.87,.05);mo.castShadow=true;S.add(mo);
-  box(.55,.015,.4,0x101a1f,-.85,.86,-.05);
-  // lamp
-  const L=new THREE.Group();L.position.set(1.75,.86,-.75);S.add(L);
-  const lm=M(0x0d171b,.5);
-  const add=(g,x,y,z,rz=0)=>{const m=new THREE.Mesh(g,lm);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;L.add(m);return m};
-  add(new THREE.CylinderGeometry(.15,.17,.05,28),0,.02,0);
-  add(new THREE.CylinderGeometry(.02,.02,.95,10),.04,.5,0,-.08);
-  add(new THREE.SphereGeometry(.04,10,8),.08,.97,0);
-  add(new THREE.CylinderGeometry(.02,.02,.7,10),-.2,1.15,0,-1.0);
-  const sh=new THREE.Mesh(new THREE.ConeGeometry(.2,.32,28,1,true),new THREE.MeshStandardMaterial({color:0x0d171b,side:THREE.DoubleSide,roughness:.5}));sh.position.set(-.5,1.2,0);sh.rotation.z=.75;L.add(sh);
-  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.06,14,10),new THREE.MeshBasicMaterial({color:0xfff4dc}));bulb.position.set(-.56,1.13,0);L.add(bulb);
-  const sp=new THREE.SpotLight(0xffeccc,2.6,7,.8,.55,1.3);sp.position.set(1.18,1.95,-.75);sp.target.position.set(.75,.8,-.2);sp.castShadow=true;sp.shadow.mapSize.set(1024,1024);sp.shadow.bias=-.0005;S.add(sp,sp.target);
-  // chair
-  const C=new THREE.Group();C.position.set(1.25,0,1.05);C.rotation.y=-.45;S.add(C);
-  box(.82,.09,.78,0x22363e,0,.6,0,C);box(.82,.85,.09,0x22363e,0,1.08,.4,C);
-  for(const[x,z]of[[-.36,-.33],[.36,-.33],[-.36,.33],[.36,.33]])box(.045,.58,.045,0x0d171b,x,.29,z,C);
-  // lights
-  S.add(new THREE.HemisphereLight(0x6f98a8,0x0a1114,.55));
-  const fill=new THREE.PointLight(0x5d9cb5,.45,12);fill.position.set(-3,3.2,3.5);S.add(fill);
-  const glow=new THREE.PointLight(0x8fb4c4,.35,3);glow.position.set(.2,1.66,-.3);S.add(glow);
+try{
+  const T=await import('three');
+  const {RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js');
+  const {mergeGeometries}=await import('three/addons/utils/BufferGeometryUtils.js');
+  const V=(x,y,z)=>new T.Vector3(x,y,z);
+  const touch=matchMedia('(pointer:coarse)').matches;
 
-  // camera keyframes tied to scroll positions
-  const K=[
-    {p:[.2,1.9,10],t:[.2,1.4,0],f:0},   // home (scene hidden)
-    {p:[.2,1.66,1.35],t:[.2,1.66,-.7],f:1}, // work start: monitor fills view
-    {p:[-.3,2.05,3.6],t:[.55,1.15,-.6],f:1}, // work end: desk, lamp
-    {p:[-1.6,2.3,4.4],t:[.6,1.0,-.4],f:1}  // about
-  ];
-  const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  function stops(){const w=document.getElementById('work'),a=document.getElementById('about'),vh=innerHeight;
-    return[0,w.offsetTop+vh*.25,w.offsetTop+w.offsetHeight-vh,a.offsetTop]}
-  let ST=stops(),tgt=0,cur=0;
-  function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?62:40;cam.updateProjectionMatrix();ST=stops()}
-  addEventListener('resize',size);size();addEventListener('load',()=>ST=stops());
+  const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+  R.setPixelRatio(Math.min(devicePixelRatio,touch?1.5:2));
+  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ReinhardToneMapping;
+  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+
+  const ROOM=new T.Color(0x22333d);
+  const S=new T.Scene();S.background=new T.Color(0x33444e);
+  const cam=new T.PerspectiveCamera(35,1,.05,100);cam.rotation.order='YXZ';
+  const rig=new T.Group();rig.add(cam);S.add(rig);
+
+  // geometry helpers
+  const place=(g,p,r=[0,0,0],s=[1,1,1])=>{const n=g.index?g.toNonIndexed():g;if(n!==g)g.dispose();
+    n.applyMatrix4(new T.Matrix4().compose(V(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),V(...s)));return n};
+  const rb=(w,h,d,r=.008,seg=2)=>new RoundedBoxGeometry(w,h,d,seg,Math.min(r,Math.min(w,h,d)/2-1e-4));
+  const tube=(a,b,r1,r2=r1,seg=12)=>{const d=new T.Vector3().subVectors(b,a),g=new T.CylinderGeometry(r1,r2,d.length(),seg);
+    const n=g.toNonIndexed();g.dispose();n.applyMatrix4(new T.Matrix4().compose(a.clone().add(b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()),V(1,1,1)));return n};
+  const mat=tone=>new T.MeshLambertMaterial({color:ROOM.clone().multiplyScalar(tone),dithering:true});
+  const room=new T.Group();S.add(room);
+  const add=(parts,tone,cast=true,recv=true)=>{const g=mergeGeometries(parts);parts.forEach(p=>p.dispose());const m=new T.Mesh(g,mat(tone));m.castShadow=cast;m.receiveShadow=recv;room.add(m);return m};
+
+  // floor and walls
+  add([place(new T.PlaneGeometry(14,14),[-1,0,2],[-Math.PI/2,0,0])],.8,false);
+  add([place(new T.PlaneGeometry(9,3.4),[-1.5,1.7,-.75]),
+       place(new T.PlaneGeometry(9,3.4),[2,1.7,3.75],[0,-Math.PI/2,0]),
+       place(new T.PlaneGeometry(9,3.4),[-6,1.7,3.75],[0,Math.PI/2,0]),
+       place(rb(9,.08,.02,.004),[-1.5,.04,-.74]),place(rb(.02,.08,9,.004),[1.99,.04,3.75])],1,false);
+
+  // desk: top, two pedestals with drawers, modesty panel
+  const DT=.925;
+  const ped=(x0,x1,drawers)=>{const w=x1-x0,m=(x0+x1)/2,p=[place(rb(w,DT,.72,.006),[m,DT/2,-.24]),place(rb(w-.04,.05,.02,.004),[m,.025,.122])],fw=w-.03;
+    if(drawers){p.push(place(rb(fw,.17,.018,.006),[m,.825,.129]),place(rb(.14,.012,.02,.005),[m,.825,.146]),
+                       place(rb(fw,.625,.018,.006),[m,.4025,.129]),place(rb(.14,.012,.02,.005),[m,.655,.146]))}
+    else{p.push(place(rb(fw,.825,.018,.006),[m,.4925,.129]),place(rb(.012,.14,.02,.005),[x1-.06,.725,.146]))}
+    return p};
+  add([place(rb(2.3,.05,.8,.012,3),[0,DT,-.33]),...ped(.56,1.12,true),...ped(-1.12,-.62,false),place(rb(1.18,.42,.018),[-.03,.69,-.56])],1);
+
+  // monitor (screen plane added separately)
+  const SC={x:-.1,y:1.32,z:-.335,w:.86,h:.5375};
+  add([place(rb(SC.w+.03,SC.h+.03,.03,.01,3),[SC.x,SC.y,SC.z-.016]),place(rb(SC.w*.6,SC.h*.55,.04,.015,3),[SC.x,SC.y-.02,SC.z-.05]),
+       place(rb(.06,.3,.025,.008),[SC.x,1.1,SC.z-.075]),place(rb(.3,.012,.2,.006),[SC.x,.956,SC.z-.03])],.75);
+
+  // keyboard with keys and a space bar
+  const kb=[place(rb(.44,.018,.145,.006),[-.1,.959,0],[.05,0,0])],k=.0272;
+  for(let r=0;r<5;r++)for(let c=0;c<15;c++){
+    if(r===4&&c>4&&c<10){if(c===5)kb.push(place(rb(k*5-.004,.011,.022,.003),[-.1,.972,(r-2)*k],[.05,0,0]));continue}
+    kb.push(place(rb(.023,.011,.022,.003,1),[-.1+(c-7)*k,.972,(r-2)*k],[.05,0,0]))}
+  add(kb,.85);
+  add([place(new T.SphereGeometry(1,20,14),[.36,.952,0],[0,.5,0],[.034,.02,.058])],1);
+  add([place(rb(.15,.018,.21,.006),[-.72,.959,-.06],[0,.35,0]),place(new T.BoxGeometry(.004,.0195,.212),[-.72+Math.cos(.35)*.055,.959,-.06-Math.sin(.35)*.055],[0,.35,0])],.7);
+
+  // lamp: base, two arms, open shade aimed at the keyboard, bulb
+  const lb=V(.9,.95,-.38),j1=lb.clone().add(V(0,.05,0)),el=V(1,1.52,-.5),hd=V(.74,1.56,-.2),aim=V(.25,.95,-.05);
+  const dir=new T.Vector3().subVectors(aim,hd).normalize(),q=new T.Quaternion().setFromUnitVectors(V(0,-1,0),dir);
+  const cone=new T.ConeGeometry(.1,.16,32,1,true),cn=cone.toNonIndexed();cone.dispose();cn.applyMatrix4(new T.Matrix4().compose(hd.clone().addScaledVector(dir,.07),q,V(1,1,1)));
+  const bs=new T.SphereGeometry(.045,20,12),bn=bs.toNonIndexed();bs.dispose();bn.applyMatrix4(new T.Matrix4().compose(hd.clone().addScaledVector(dir,-.005),q,V(1,1,1)));
+  const lamp=add([place(new T.CylinderGeometry(.085,.095,.03,32),[lb.x,lb.y+.015,lb.z]),place(new T.CylinderGeometry(.02,.025,.04,16),[j1.x,j1.y-.01,j1.z]),
+       place(new T.SphereGeometry(.022,16,12),[j1.x,j1.y,j1.z]),tube(j1,el,.009),place(new T.SphereGeometry(.02,16,12),[el.x,el.y,el.z]),tube(el,hd,.009),
+       tube(j1.clone().add(V(.02,.06,0)),el.clone().add(V(.02,-.06,0)),.004),cn,bn],1);
+  lamp.material.side=T.DoubleSide;
+  const bulb=new T.Mesh(new T.CircleGeometry(.06,24),new T.MeshBasicMaterial({color:0xfff0dc}));
+  bulb.position.copy(hd).addScaledVector(dir,.11);bulb.lookAt(aim);room.add(bulb);
+
+  // chair, turned toward the desk
+  const ca=Math.PI-.62,cp=(x,y,z)=>V(x,y,z).applyAxisAngle(V(0,1,0),ca).add(V(.42,0,.66)),ch=[],seat=cp(0,.47,0),back=cp(0,.74,.25);
+  ch.push(place(rb(.48,.05,.46,.02,3),[seat.x,seat.y,seat.z],[0,ca,0]),place(rb(.46,.42,.04,.02,3),[back.x,back.y,back.z],[-.18,ca,0]));
+  for(const[x,z]of[[-.19,-.18],[.19,-.18],[-.19,.18],[.19,.18]])ch.push(tube(cp(x,.445,z),cp(x*1.35,0,z*1.35),.016,.01));
+  for(const x of[-.17,.17])ch.push(tube(cp(x,.47,.2),cp(x,.67,.24),.01));
+  add(ch,1);
+
+  // lights
+  S.add(new T.HemisphereLight(0xdfeaff,0x6a5f58,1.5));
+  const sun=new T.DirectionalLight(0xffffff,1.1);sun.position.set(-2.5,4.5,4);sun.target.position.set(0,.6,-.3);sun.castShadow=true;
+  sun.shadow.mapSize.setScalar(touch?512:1024);Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-2,near:1,far:12});
+  sun.shadow.bias=-4e-4;sun.shadow.normalBias=.02;sun.shadow.radius=4;S.add(sun,sun.target);
+  const spot=new T.SpotLight(0xfff0dc,13,5,.8,.85,1.4);spot.position.copy(hd).addScaledVector(dir,.08);spot.target.position.copy(aim);
+  spot.castShadow=!touch;spot.shadow.mapSize.setScalar(1024);spot.shadow.bias=-5e-4;spot.shadow.normalBias=.015;S.add(spot,spot.target);
+  const glow=new T.PointLight(0xfff0dc,1.6,1.8,2);glow.position.copy(hd).add(V(.05,.12,-.12));S.add(glow);
+  const rimA=new T.PointLight(0xff0000,.9,0,0);rimA.position.set(4,2,0);
+  const rimB=new T.PointLight(0x00ff00,.9,0,0);rimB.position.set(-6,2,0);S.add(rimA,rimB);
+
+  // monitor screen: high-resolution canvas texture, unlit
+  const tex=new T.CanvasTexture(sc);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=R.capabilities.getMaxAnisotropy();
+  tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;
+  const scr=new T.Mesh(new T.PlaneGeometry(SC.w,SC.h),new T.MeshBasicMaterial({map:tex,toneMapped:false}));
+  scr.position.set(SC.x,SC.y,SC.z+.0005);S.add(scr);
+
+  // camera path: inside the monitor -> pulled back over the desk (taller framing on portrait screens)
+  const NEAR=V(-.1,1.32,.52),FAR=V(-.15,2,3.05),FAR_P=V(.35,2.9,5.31),TILT=-.37;
+  const work=document.getElementById('work');
+  let p=0,par=0,parT=0;
+  const target=()=>{const vh=innerHeight,a=work.offsetTop-vh*.15,b=work.offsetTop+work.offsetHeight-vh*1.1;return Math.min(1,Math.max(0,(scrollY-a)/Math.max(1,b-a)))};
+  const reveal=()=>Math.min(1,Math.max(0,(scrollY-(work.offsetTop-innerHeight*.9))/(innerHeight*.6)));
+  addEventListener('mousemove',e=>{parT=e.clientX/innerWidth*2-1},{passive:true});
+  addEventListener('deviceorientation',e=>{parT=Math.max(-1,Math.min(1,-(e.gamma??0)/90*1.5))},{passive:true});
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const t0=performance.now();
-  function frame(now){
-    const y=scrollY;let k=ST.length-2;
-    for(let i=0;i<ST.length-1;i++)if(y<ST[i+1]){k=i;break}
-    tgt=k+Math.max(0,Math.min(1,(y-ST[k])/Math.max(1,ST[k+1]-ST[k])));
-    cur+=reduce?tgt-cur:(tgt-cur)*.07;
-    const i=Math.min(K.length-2,Math.floor(cur)),t=ease(Math.max(0,Math.min(1,cur-i)));
-    const a=K[i],b=K[i+1];
-    cam.position.set(...lerp(a.p,b.p,t));cam.lookAt(...lerp(a.t,b.t,t));
-    cv.style.opacity=Math.min(1,Math.max(0,cur*1.4-.1));
-    const tt=(now-fxStart)/1000;(FX[fx]||FX.idle)(tt);tex.needsUpdate=true;
-    R.render(S,cam);requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
+  function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  addEventListener('resize',size);size();
+  const pos=new T.Vector3();let last=performance.now();
+  R.setAnimationLoop(now=>{
+    const dt=Math.min(.1,(now-last)/1000);last=now;const k=1-Math.pow(.9,dt*60);
+    p+=reduce?target()-p:(target()-p)*k;
+    pos.lerpVectors(NEAR,cam.aspect<.8?FAR_P:FAR,p);cam.position.copy(pos);cam.rotation.set(TILT*p,0,0);
+    par+=((reduce?0:.5*parT)-par)*k;rig.rotation.y=par;
+    cv.style.opacity=reveal();
+    drawScreen(now);tex.needsUpdate=true;
+    R.render(S,cam);
+  });
+}catch(err){console.error(err);cv.style.display='none'}
+
 }
 </script>
 </body>
