@@ -24,29 +24,6 @@ jobs:
             exit 1
           fi
 
-  pr-agent:
-    needs: [key, open-code-review]
-    if: ${{ !cancelled() && needs.key.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      pull-requests: write
-      issues: write
-    steps:
-      - uses: docker://pragent/pr-agent@sha256:94c7134dc1d6addde4e3d62738d6076996e3cf0ef561fc5e15eb72d46667e2dd
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          config.model: "gemini/gemini-3.8-flash"
-          config.fallback_models: "[]"
-          config.num_retries: "1"
-          config.output_run_details: "true"
-          config.output_run_cost: "true"
-          github_action_config.auto_review: "true"
-          github_action_config.auto_describe: "false"
-          github_action_config.auto_improve: "false"
-
   open-code-review:
     needs: key
     runs-on: ubuntu-latest
@@ -65,5 +42,8 @@ jobs:
           llm_use_anthropic: "false"
           llm_protocol: openai
           llm_extra_body: "{}"
+          llm_reasoning_effort: low
+          llm_timeout: "600"
+          effort: low
           max_tokens_budget: "2000000"
           stream_progress: "true"
