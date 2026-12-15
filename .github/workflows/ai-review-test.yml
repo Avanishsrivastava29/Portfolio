@@ -1,0 +1,68 @@
+name: AI review test
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the AI key is set
+        env:
+          KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Add the GEMINI_API_KEY secret to this repo, then re-run."
+            exit 1
+          fi
+
+  pr-agent:
+    needs: key
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: docker://pragent/pr-agent@sha256:94c7134dc1d6addde4e3d62738d6076996e3cf0ef561fc5e15eb72d46667e2dd
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          config.model: "gemini/gemini-4-hydrogen"
+          config.fallback_models: "[]"
+          config.output_run_details: "true"
+          config.output_run_cost: "true"
+          github_action_config.auto_review: "true"
+          github_action_config.auto_describe: "false"
+          github_action_config.auto_improve: "false"
+
+  open-code-review:
+    needs: [key, pr-agent]
+    if: ${{ !cancelled() && needs.key.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: alibaba/open-code-review@67f613e11083bd87d4382a7fecb8d349bb03d592
+        with:
+          ocr_version: "1.14.14"
+          llm_url: https://generativelanguage.googleapis.com/v1beta/openai
+          llm_auth_token: ${{ secrets.GEMINI_API_KEY }}
+          llm_model: gemini-4-hydrogen
+          llm_use_anthropic: "false"
+          llm_protocol: openai
+          llm_extra_body: "{}"
+          max_tokens_budget: "2000000"
+          stream_progress: "true"
