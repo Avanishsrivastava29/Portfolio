@@ -114,6 +114,16 @@ h2::before{content:"";width:40px;height:8px;background:var(--g)}
 </style>
 <section id="work" class="wrap">
   <div class="rail">
+    <div class="work-search">
+      <input id="work-q" type="search" placeholder="Search work" aria-label="Search work">
+      <div id="work-kinds">
+        <button type="button" data-kind="all" aria-pressed="true">All</button>
+        <button type="button" data-kind="company" aria-pressed="false">Companies</button>
+        <button type="button" data-kind="project" aria-pressed="false">Projects</button>
+      </div>
+      <p id="work-status" role="status"></p>
+      <div id="work-recent"></div>
+    </div>
     <div class="blk">
       <h2 style="--g:linear-gradient(90deg,#c98bf5,#5f86e8)">EXPERIENCE</h2>
       <ul class="list">
@@ -468,5 +478,6 @@ try{
 
 }
 </script>
+<script type="module" src="js/work-search.js"></script>
 </body>
 </html>
